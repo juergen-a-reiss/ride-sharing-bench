@@ -1,0 +1,98 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Keycloak in dev mode (start-dev), backed by Postgres, served by the ingress as
+# https://login.${DOMAIN}. Theme, password blacklist and provider jars come from ConfigMaps
+# (keycloak/assets.py); their checksum in the pod annotation restarts Keycloak on a change. KC_HOSTNAME pins every URL Keycloak issues (token "iss",
+# redirects) to that public name, so the browser, the backend in IntelliJ and anything
+# in-cluster all see the same issuer.
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: ${NAMESPACE}
+spec:
+  selector: { app: keycloak }
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+    - name: management
+      port: 9000
+      targetPort: 9000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: ${NAMESPACE}
+spec:
+  replicas: 1
+  # No old ReplicaSets (and with them old Keycloak versions) left behind after an upgrade.
+  revisionHistoryLimit: 0
+  # Old pod stops before the new one starts: never two Keycloak versions at once on the
+  # same database (schema migrations). (Like Recreate, which can't be applied over the default.)
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector:
+    matchLabels: { app: keycloak }
+  template:
+    metadata:
+      labels: { app: keycloak }
+      annotations:
+        ride-sharing-bench/assets-checksum: "${KEYCLOAK_ASSETS_CHECKSUM}"
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.4  # >= 26.7 for the Apple provider 1.18
+          args: ["start-dev"]
+          env:
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://postgres:5432/keycloak
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: POSTGRES_USER }
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: POSTGRES_PASSWORD }
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: admin
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              value: admin
+            - name: KC_HOSTNAME
+              value: https://login.${DOMAIN}
+            # TLS ends at the ingress; trust its X-Forwarded-* headers.
+            - name: KC_PROXY_HEADERS
+              value: xforwarded
+            - name: KC_HTTP_ENABLED
+              value: "true"
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_METRICS_ENABLED
+              value: "true"
+          volumeMounts:
+            - { name: theme, mountPath: /opt/keycloak/themes/ride-sharing-bench, readOnly: true }
+            - { name: password-blacklist, mountPath: /opt/keycloak/data/password-blacklists, readOnly: true }
+            - { name: providers, mountPath: /opt/keycloak/providers, readOnly: true }
+          ports:
+            - containerPort: 8080
+            - containerPort: 9000
+          startupProbe:
+            httpGet: { path: /health/started, port: 9000 }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 9000 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1536Mi }
+      volumes:
+        - name: theme
+          configMap:
+            name: keycloak-theme
+            items: ${KEYCLOAK_THEME_ITEMS}
+        - name: password-blacklist
+          configMap: { name: keycloak-password-blacklist }
+        - name: providers
+          configMap: { name: keycloak-providers }

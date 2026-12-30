@@ -1,0 +1,64 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Local development: the backend runs in IntelliJ / ./gradlew bootRun on :8080, everything
+# else runs in minikube (development/setup-environment.py) and is reached via the ingress.
+# Needs the /etc/hosts line the setup script prints. Paths are relative to the working
+# directory = this module (ride-sharing-bench-backend), IntelliJ's default.
+spring:
+  mongodb:
+    # Through the ingress controller's TCP passthrough. directConnection: talk to exactly
+    # this node instead of discovering the replica set's in-cluster member names.
+    uri: mongodb://mongodb.ride-sharing-bench.juergenareiss.dev:27017/ride-sharing-bench?replicaSet=rs0&directConnection=true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.ride-sharing-bench.juergenareiss.dev/realms/ride-sharing-bench
+  ssl:
+    bundle:
+      pem:
+        # The dev CA that signs the ingress certificate (created by the setup script).
+        dev-ca:
+          truststore:
+            certificate: file:development/certs/dev-ca.crt
+
+ride-sharing-bench:
+  security:
+    # Security is on in dev too (log in as public1 / test). Only for quick experiments:
+    # RIDE_SHARING_BENCH_SECURITY_ENABLED=false opens every endpoint.
+    ssl-bundle: dev-ca
+  cors:
+    # web (5173) and mobile app in the browser (5174), plus their e2e test servers (5183,
+    # 5184). Browsers send Origin on every POST/PUT/DELETE, even through the Vite proxy.
+    allowed-origins: http://localhost:5173,http://localhost:5174,http://localhost:5183,http://localhost:5184
+  places:
+    # Our own Overpass (ride-sharing-bench-osm). It holds only the imported regions
+    # (default: Bavaria) — elsewhere it finds no places, so the preload covers just
+    # Bavaria. The SSL bundle replaces the JVM's trust store, so no public fallback here.
+    overpass-urls:
+      - https://osm.ride-sharing-bench.juergenareiss.dev/overpass/api/interpreter
+    ssl-bundle: dev-ca
+    preload:
+      # Bavaria's bounding box.
+      south: 47.25
+      west: 8.95
+      north: 50.6
+      east: 13.85
+      # Our own server: no need to be gentle.
+      pause: 0s
+  routing:
+    # Road routing with our own OSRM (ride-sharing-bench-osm). Only within the imported
+    # regions — elsewhere, and if OSRM is down, the corridor model takes over.
+    strategy: osrm
+    osrm:
+      url: https://osm.ride-sharing-bench.juergenareiss.dev/osrm
+      ssl-bundle: dev-ca
+  regions:
+    # Region search and outlines (list / map scope) from our own Nominatim.
+    nominatim-url: https://osm.ride-sharing-bench.juergenareiss.dev/nominatim
+    ssl-bundle: dev-ca
+
+logging:
+  structured:
+    format:
+      console: ""

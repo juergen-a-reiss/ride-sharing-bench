@@ -1,0 +1,37 @@
+### Requests for the IntelliJ HTTP client / VS Code REST Client.
+### Run against: ./gradlew bootRun (dev profile, security disabled).
+@host = http://localhost:8080
+
+### List (paged, optional ?status=ACTIVE&sort=name,desc)
+GET {{host}}/api/v1/benches?page=0&size=20
+
+### Create
+POST {{host}}/api/v1/benches
+Content-Type: application/json
+
+{
+  "name": "Mitfahrbank Marktplatz",
+  "description": "Vor der Bäckerei, Klappschilder Richtung Simmern und Hahn",
+  "location": { "latitude": 49.9466, "longitude": 7.4089 },
+  "address": { "street": "Marktplatz 1", "postalCode": "55481", "city": "Kirchberg (Hunsrück)" },
+  "destinations": ["Simmern", "Flughafen Hahn"],
+  "status": "ACTIVE"
+}
+
+### Read
+GET {{host}}/api/v1/benches/{{id}}
+
+### Update — must carry the version last read, otherwise 409
+PUT {{host}}/api/v1/benches/{{id}}
+Content-Type: application/json
+
+{
+  "name": "Mitfahrbank Marktplatz",
+  "location": { "latitude": 49.9466, "longitude": 7.4089 },
+  "destinations": ["Simmern"],
+  "status": "INACTIVE",
+  "version": 0
+}
+
+### Delete
+DELETE {{host}}/api/v1/benches/{{id}}

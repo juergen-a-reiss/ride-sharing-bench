@@ -1,0 +1,88 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nominatim
+  namespace: {{ osm_namespace }}
+stringData:
+  password: "{{ nominatim_password }}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nominatim
+  namespace: {{ osm_namespace }}
+  labels: { app: nominatim }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: nominatim }
+  template:
+    metadata:
+      labels: { app: nominatim }
+      annotations:
+        ride-sharing-bench/regions: "{{ regions_hash }}"
+    spec:
+      initContainers:
+        # Wipes the database when the imported regions changed (/data/.regions records
+        # what it contains), so the image imports the new extract. Postgres lives in
+        # /data/main — initdb needs an empty directory of its own.
+        - name: wipe-on-region-change
+          image: {{ image_tools }}
+          command: [/bin/sh, -euc]
+          args:
+            - |
+              if ! cmp -s /osm/regions.txt /data/.regions; then
+                echo "New or changed regions - starting from an empty data directory"
+                find /data -mindepth 1 -delete
+                cp /osm/regions.txt /data/.regions
+              fi
+          volumeMounts:
+            - { name: source, mountPath: /osm, readOnly: true }
+            - { name: data, mountPath: /data }
+      containers:
+        - name: nominatim
+          image: {{ image_nominatim }}
+          ports:
+            - { containerPort: 8080, name: http }
+          env:
+            - { name: PBF_PATH, value: /osm/merged.osm.pbf }
+            - { name: IMPORT_STYLE, value: "{{ nominatim_import_style }}" }
+            - { name: THREADS, value: "{{ nominatim_threads }}" }
+            - name: NOMINATIM_PASSWORD
+              valueFrom: { secretKeyRef: { name: nominatim, key: password } }
+            - { name: POSTGRES_SHARED_BUFFERS, value: "{{ nominatim_postgres.shared_buffers }}" }
+            - { name: POSTGRES_MAINTENANCE_WORK_MEM, value: "{{ nominatim_postgres.maintenance_work_mem }}" }
+            - { name: POSTGRES_AUTOVACUUM_WORK_MEM, value: "{{ nominatim_postgres.autovacuum_work_mem }}" }
+            - { name: POSTGRES_EFFECTIVE_CACHE_SIZE, value: "{{ nominatim_postgres.effective_cache_size }}" }
+          resources:
+            requests: { memory: 2Gi, cpu: "1" }
+            limits: { memory: {{ nominatim_memory_limit }} }
+          readinessProbe:
+            httpGet: { path: /status, port: http }
+            periodSeconds: 30
+            timeoutSeconds: 10
+          volumeMounts:
+            - { name: source, mountPath: /osm, readOnly: true }
+            - { name: data, mountPath: /var/lib/postgresql/16/main, subPath: main }
+            - { name: shm, mountPath: /dev/shm }
+      volumes:
+        - name: source
+          persistentVolumeClaim: { claimName: osm-source }
+        - name: data
+          persistentVolumeClaim: { claimName: osm-nominatim }
+        # Postgres needs more shared memory than the container default (64 MB).
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: {{ nominatim_shm_size }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nominatim
+  namespace: {{ osm_namespace }}
+spec:
+  selector: { app: nominatim }
+  ports:
+    - { port: 8080, targetPort: http, name: http }

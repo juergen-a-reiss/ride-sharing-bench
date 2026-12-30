@@ -1,0 +1,79 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Defaults for the OSM services (Overpass, Nominatim, OSRM). Override per server in
+# inventory/hosts.yml or on the command line (-e). Nothing here is specific to a network.
+
+# --- what to import -----------------------------------------------------------------
+# Geofabrik extracts (https://download.geofabrik.de), as their path without
+# "-latest.osm.pbf". Several regions are merged into one file (osmium merge), e.g.
+#   - europe/germany          (all of Germany, ~4.5 GB)
+#   - europe/germany/bayern   (Bavaria, ~0.8 GB)
+#   - europe/austria
+# Changing the list re-imports every service automatically on the next run.
+osm_regions:
+  - europe/germany/bayern
+
+# Which services to run.
+osm_services:
+  overpass: true
+  nominatim: true
+  osrm: true
+
+# --- names --------------------------------------------------------------------------
+# Same naming scheme as the minikube dev services (ride-sharing-bench-backend/development).
+dev_domain: ride-sharing-bench.juergenareiss.dev
+osm_host: "osm.{{ dev_domain }}"
+# Certificate for osm_host, signed by the dev CA: the wildcard certificate created by
+# ride-sharing-bench-backend/development/setup-environment.py covers it.
+osm_tls_cert: "{{ playbook_dir }}/../ride-sharing-bench-backend/development/certs/{{ dev_domain }}.crt"
+osm_tls_key: "{{ playbook_dir }}/../ride-sharing-bench-backend/development/certs/{{ dev_domain }}.key"
+
+# --- minikube on the server ---------------------------------------------------------
+# SSH sessions without a login shell don't load ~/.bashrc: tools installed with Homebrew
+# (e.g. minikube) need their directory here.
+extra_path: /home/linuxbrew/.linuxbrew/bin:/usr/local/bin
+minikube_profile: minikube
+# Installed if the server has no minikube yet (an existing one is used as it is).
+minikube_version: v1.39.0
+# Used only when the profile is created. The imports run one after the other, so the
+# biggest single need counts (Nominatim's import). Leave a few GB for the host itself.
+minikube_cpus: 14
+minikube_memory: 24g
+osm_namespace: ride-sharing-bench-osm
+# Inside the minikube node; /var is the node's persistent docker volume, i.e. it lands
+# in the host's docker root directory (usually /var/lib/docker).
+osm_data_root: /var/lib/ride-sharing-bench-osm
+# Stop early if the docker root directory has less space for the OSM data (GB): free space
+# plus what the data imported earlier already takes.
+osm_min_free_gb: 120
+
+# --- images (exact versions) --------------------------------------------------------
+image_tools: debian:13.8-slim
+image_overpass: wiktorn/overpass-api:v0.7.62.11
+image_nominatim: mediagis/nominatim:5.3.3
+image_osrm: ghcr.io/project-osrm/osrm-backend:v26.11.0-debian
+
+# --- service tuning (sized for one region like Bavaria on a 28 GB host) --------------
+overpass_memory_limit: 8Gi
+overpass_rate_limit: 8          # concurrent queries per client (the backend's preload)
+overpass_max_timeout: 600
+
+nominatim_memory_limit: 16Gi
+nominatim_threads: 8
+nominatim_import_style: full    # full / extratags / address / admin
+nominatim_shm_size: 2Gi
+nominatim_postgres:
+  shared_buffers: 2GB
+  maintenance_work_mem: 4GB
+  autovacuum_work_mem: 1GB
+  effective_cache_size: 8GB
+
+osrm_profile: car               # /opt/<profile>.lua in the OSRM image
+osrm_memory_limit: 12Gi
+osrm_threads: 8
+
+# How long to wait for an import (seconds). Bavaria takes far less; Germany needs more.
+wait_osm_download: 3600
+wait_overpass_import: 14400
+wait_nominatim_import: 43200
+wait_osrm_prepare: 14400

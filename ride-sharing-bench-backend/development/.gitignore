@@ -1,0 +1,7 @@
+certs/
+local.env
+__pycache__/
+# Downloaded Keycloak provider jars (keycloak/assets.py)
+keycloak/providers/
+# Social login keys (e.g. Apple's .p8), referenced from local.env
+secrets/

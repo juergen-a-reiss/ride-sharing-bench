@@ -1,0 +1,27 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# OSRM (road routing): a Job prepares the routing graph (extract, partition, customize —
+# MLD), then osrm-routed serves it. The Job skips the work if the graph is up to date.
+- name: OSRM routing graph
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: run_job
+  vars:
+    job_name: osrm-prepare
+    job_template: "{{ playbook_dir }}/roles/osrm/templates/prepare-job.yml.j2"
+    job_timeout: "{{ wait_osrm_prepare }}"
+
+- name: OSRM
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    template: osrm.yml.j2
+
+- name: OSRM is ready
+  kubernetes.core.k8s_info:
+    context: "{{ kube_context }}"
+    kind: Deployment
+    namespace: "{{ osm_namespace }}"
+    name: osrm
+    wait: true
+    wait_condition: { type: Available, status: "True" }
+    wait_timeout: 900

@@ -1,0 +1,47 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: osrm
+  namespace: {{ osm_namespace }}
+  labels: { app: osrm }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: osrm }
+  template:
+    metadata:
+      labels: { app: osrm }
+      annotations:
+        # A new graph (other regions / profile) restarts the server to load it.
+        ride-sharing-bench/regions: "{{ regions_hash }}-{{ osrm_profile }}"
+    spec:
+      containers:
+        - name: osrm
+          image: {{ image_osrm }}
+          command: [osrm-routed, --algorithm, mld, --max-table-size, "1000", /osrm/region.osrm]
+          ports:
+            - { containerPort: 5000, name: http }
+          resources:
+            requests: { memory: 1Gi, cpu: 500m }
+            limits: { memory: {{ osrm_memory_limit }} }
+          readinessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 15
+          volumeMounts:
+            - { name: data, mountPath: /osrm, readOnly: true }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: osm-osrm }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: osrm
+  namespace: {{ osm_namespace }}
+spec:
+  selector: { app: osrm }
+  ports:
+    - { port: 5000, targetPort: http, name: http }

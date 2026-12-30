@@ -1,0 +1,499 @@
+{
+ "source": "https://mainundhassberge.de/mitfahrbaenke/standorte/",
+ "publisher": "ALLIANZ MAIN & HASSBERGE e.V.",
+ "retrieved": "2026-12-22",
+ "note": "Transcribed as listed on the page (no coordinates, no addresses there). The page states no licence; for production use ask the publisher.",
+ "groupAnchors": {
+  "Königsberg": "Königsberg in Bayern",
+  "Gädheim": "Gädheim",
+  "Theres": "Obertheres",
+  "Wonfurt": "Wonfurt",
+  "Haßfurt": "Haßfurt",
+  "Breitbrunn": "Breitbrunn",
+  "Ebelsbach": "Ebelsbach",
+  "Hofheimer Land": "Hofheim in Unterfranken",
+  "Knetzgau": "Knetzgau"
+ },
+ "placeAliases": {
+  "Königsberg": "Königsberg in Bayern",
+  "Hofheim": "Hofheim in Unterfranken",
+  "Zell a. E.": "Zell am Ebersberg"
+ },
+ "benches": [
+  {
+   "group": "Königsberg",
+   "place": "Königsberg",
+   "location": "Bushaltestelle Regiomontanusstraße",
+   "direction": "Hofheim"
+  },
+  {
+   "group": "Königsberg",
+   "place": "Königsberg",
+   "location": "Bushaltestelle Regiomontanusstraße",
+   "direction": "Haßfurt"
+  },
+  {
+   "group": "Königsberg",
+   "place": "Unfinden",
+   "location": "Bushaltestelle zum Plan",
+   "direction": null
+  },
+  {
+   "group": "Königsberg",
+   "place": "Hellingen",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Königsberg",
+   "place": "Junkersdorf",
+   "location": "Dorfstraße",
+   "direction": null
+  },
+  {
+   "group": "Königsberg",
+   "place": "Holzhausen",
+   "location": "Riedstraße",
+   "direction": null
+  },
+  {
+   "group": "Königsberg",
+   "place": "Römershofen",
+   "location": "Hofheimer Straße",
+   "direction": null
+  },
+  {
+   "group": "Königsberg",
+   "place": "Altershausen",
+   "location": "Ortsmitte",
+   "direction": null,
+   "correction": "Source page: \"Altershauen\" (typo)"
+  },
+  {
+   "group": "Gädheim",
+   "place": "Gädheim",
+   "location": "Ortsmitte",
+   "direction": null
+  },
+  {
+   "group": "Gädheim",
+   "place": "Gädheim",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Gädheim",
+   "place": "Ottendorf",
+   "location": "Am Lindenplatz",
+   "direction": null
+  },
+  {
+   "group": "Gädheim",
+   "place": "Greßhausen",
+   "location": "",
+   "direction": null
+  },
+  {
+   "group": "Theres",
+   "place": "Obertheres",
+   "location": "Ortsmitte, Kahlberg",
+   "direction": null
+  },
+  {
+   "group": "Theres",
+   "place": "Obertheres",
+   "location": "Bushaltestelle Bahnhof",
+   "direction": "Schweinfurt"
+  },
+  {
+   "group": "Theres",
+   "place": "Obertheres",
+   "location": "Bushaltestelle Bahnhof",
+   "direction": "Haßfurt"
+  },
+  {
+   "group": "Theres",
+   "place": "Untertheres",
+   "location": "Bushaltestelle Untertheres",
+   "direction": "Schweinfurt"
+  },
+  {
+   "group": "Theres",
+   "place": "Untertheres",
+   "location": "Bushaltestelle Untertheres",
+   "direction": "Haßfurt"
+  },
+  {
+   "group": "Theres",
+   "place": "Wagenhausen",
+   "location": "",
+   "direction": null
+  },
+  {
+   "group": "Theres",
+   "place": "Horhausen",
+   "location": "Bushaltestelle",
+   "direction": null
+  },
+  {
+   "group": "Theres",
+   "place": "Buch",
+   "location": "Oberthereser Straße",
+   "direction": null
+  },
+  {
+   "group": "Wonfurt",
+   "place": "Wonfurt",
+   "location": "Hauptstraße, Altachweg",
+   "direction": null
+  },
+  {
+   "group": "Wonfurt",
+   "place": "Wonfurt",
+   "location": "Hauptstraße – Bushaltestelle Backhaus",
+   "direction": null
+  },
+  {
+   "group": "Wonfurt",
+   "place": "Wonfurt",
+   "location": "Grillengasse – Sonnenstraße – Sandacker",
+   "direction": null
+  },
+  {
+   "group": "Wonfurt",
+   "place": "Dampfach",
+   "location": "Kirche – Bushaltestelle",
+   "direction": null
+  },
+  {
+   "group": "Wonfurt",
+   "place": "Dampfach",
+   "location": "Dorfstraße, Bushaltestelle Siedlung",
+   "direction": null
+  },
+  {
+   "group": "Wonfurt",
+   "place": "Steinsfeld",
+   "location": "Steinsfelder Straße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Haßfurt",
+   "location": "Bushaltestelle ev. Kirche",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Haßfurt",
+   "location": "Kreuzung Ringstraße / Brückenstraße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Haßfurt",
+   "location": "Bushaltestelle Schweinfurter Straße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Haßfurt",
+   "location": "Bushaltestelle Haßfurt Krankenhaus",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Haßfurt",
+   "location": "Bushaltestelle Gewerbegebiet Ost (Robert-Bosch-Straße)",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Augsfeld",
+   "location": "Bushaltestelle Augsfelder Straße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Augsfeld",
+   "location": "Bushaltestelle Groß Augsfeld Kirche",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Wülflingen",
+   "location": "Bushaltestelle Wülflingen Berg (Mainblick)",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Wülflingen",
+   "location": "Bushaltestelle Wülflingen Dorf (Wässernachstraße)",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Sailershausen",
+   "location": "Bushaltestelle Waldblick / Kreuzthaler Straße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Uchenhofen",
+   "location": "Bushaltestelle (Brauhausstraße 6)",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Unterhohenried",
+   "location": "Dorfstraße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Oberhohenried",
+   "location": "Bushaltestelle Oberhohenried",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Prappach",
+   "location": "Bushaltestelle Wachthügelstraße",
+   "direction": null
+  },
+  {
+   "group": "Haßfurt",
+   "place": "Sylbach",
+   "location": "Bushaltestelle Sylbach, Talstraße",
+   "direction": null
+  },
+  {
+   "group": "Breitbrunn",
+   "place": "Breitbrunn",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Ebelsbach",
+   "place": "Ebelsbach",
+   "location": "Georg-Schäfer-Straße – Bushaltestelle Kirche",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Aidhausen",
+   "location": "Dorflädle",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Birkenfeld",
+   "location": "Hofheimer Straße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Burgpreppach",
+   "location": "Dorflädla",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Ditterswind",
+   "location": "Dorfplatz",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Eichelsdorf",
+   "location": "Gasthaus",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Ermershausen",
+   "location": "Birkenfelder Straße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Ermershausen",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Friesenhausen",
+   "location": "Fachwerkhof",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Goßmannsdorf",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Happertshausen",
+   "location": "Alte Schmiede",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Hofheim",
+   "location": "BRK-Haus",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Hofheim",
+   "location": "Marktplatz",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Hofheim",
+   "location": "Lendershäuser Straße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Hofheim",
+   "location": "Ostheimer Straße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Hofheim",
+   "location": "Shell Tankstelle",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Kerbfeld",
+   "location": "Bäckerei Lutz",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Maroldsweisach",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Nassach",
+   "location": "Dorfplatz",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Ostheim",
+   "location": "Hauptstraße",
+   "direction": null
+  },
+  {
+   "group": "Hofheimer Land",
+   "place": "Reckertshausen",
+   "location": "Dorfplatz",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Knetzgau",
+   "location": "Mitfahrbank Schützenhaus",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Knetzgau",
+   "location": "Mitfahrbank Turngarten",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Knetzgau",
+   "location": "Mitfahrbank Seelohe (Industriegebiet)",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Knetzgau",
+   "location": "Mitfahrbank Kreuzung Badangerstr./Bernhauser Str.",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Knetzgau",
+   "location": "Mitfahrbank Hainerter Str./ Seniorenzentrum",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Knetzgau",
+   "location": "Mitfahrbank Kreuzung Westheimer Str./ Kappelweg",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Zell a. E.",
+   "location": "Mitfahrbank Kirche Zell a. E.",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Zell a. E.",
+   "location": "Mitfahrbank Zeller Hauptstr.",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Eschenau",
+   "location": "Mitfahrbank Ortsmitte Gangolfsbergstraße",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Wohnau",
+   "location": "Mitfahrbank Ortsmitte Zabelsteinstraße",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Unterschwappach",
+   "location": "Mitfahrbank Ortsmitte Dorfstraße",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Oberschwappach",
+   "location": "Mitfahrbank Kreuzung Scherenbergstr./ Birkenstraße",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Oberschwappach",
+   "location": "Mitfahrbank Sommertal",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Westheim",
+   "location": "Mitfahrbank Westheimer Hauptstr.",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Westheim",
+   "location": "Mitfahrbank Eschenauer Str.",
+   "direction": null
+  },
+  {
+   "group": "Knetzgau",
+   "place": "Hainert",
+   "location": "Mitfahrbank Ortsmitte J.-v.-Wolnberg-Str.",
+   "direction": null
+  }
+ ]
+}

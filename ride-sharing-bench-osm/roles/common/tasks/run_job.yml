@@ -1,0 +1,40 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Runs a one-off Job to completion: replaces a previous run (Jobs are immutable), waits,
+# and shows the log on failure. Parameters: job_name, job_template, job_timeout.
+- name: "{{ job_name }}: remove the previous run"
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    kind: Job
+    namespace: "{{ osm_namespace }}"
+    name: "{{ job_name }}"
+    state: absent
+    delete_options: { propagationPolicy: Foreground }
+    wait: true
+
+- name: "{{ job_name }}: run (may take a while)"
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    template: "{{ job_template }}"
+    wait: true
+    wait_condition: { type: Complete, status: "True" }
+    wait_timeout: "{{ job_timeout }}"
+  register: job_result
+  ignore_errors: true
+
+- name: "{{ job_name }}: log"
+  kubernetes.core.k8s_log:
+    context: "{{ kube_context }}"
+    namespace: "{{ osm_namespace }}"
+    label_selectors: ["job-name={{ job_name }}"]
+  register: job_log
+  failed_when: false
+
+- name: "{{ job_name }}: result"
+  ansible.builtin.debug:
+    msg: "{{ (job_log.log_lines | default([]))[-25:] }}"
+
+- name: "{{ job_name }}: succeeded"
+  ansible.builtin.assert:
+    that: job_result is succeeded
+    fail_msg: "Job {{ job_name }} failed or timed out — see the log above (kubectl -n {{ osm_namespace }} logs job/{{ job_name }})"

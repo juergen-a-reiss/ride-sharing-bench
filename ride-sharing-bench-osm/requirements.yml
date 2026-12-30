@@ -1,0 +1,6 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# ansible-galaxy collection install -r requirements.yml   (into ./collections, see ansible.cfg)
+collections:
+  - name: kubernetes.core
+    version: ">=5.0.0,<6.0.0"

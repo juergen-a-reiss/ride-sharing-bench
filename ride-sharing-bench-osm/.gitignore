@@ -1,0 +1,8 @@
+# Your server — host names and addresses of your network never go into git.
+inventory/hosts.yml
+host_vars/
+# Generated secrets (e.g. the Nominatim database password)
+credentials/
+# Collections installed by ansible-galaxy
+collections/
+*.retry

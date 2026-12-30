@@ -1,0 +1,32 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+{% set backends = {'overpass': 80, 'nominatim': 8080, 'osrm': 5000} %}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: osm
+  namespace: {{ osm_namespace }}
+  annotations:
+    # /overpass/api/interpreter -> overpass:/api/interpreter, etc.
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    # Overpass queries over large areas take a while.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "{{ overpass_max_timeout }}"
+    nginx.ingress.kubernetes.io/proxy-body-size: 8m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [{{ osm_host }}]
+      secretName: osm-tls
+  rules:
+    - host: {{ osm_host }}
+      http:
+        paths:
+{% for name, port in backends.items() if osm_services[name] %}
+          - path: /{{ name }}(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ name }}
+                port: { number: {{ port }} }
+{% endfor %}

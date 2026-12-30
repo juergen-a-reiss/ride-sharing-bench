@@ -1,0 +1,45 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Mailpit: catches every mail Keycloak sends (verification, password reset) — nothing
+# leaves the machine. Keycloak sends to mailpit:1025 (SMTP); read the mails at
+# https://mail.${DOMAIN} (web UI and REST API, used by the e2e tests).
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailpit
+  namespace: ${NAMESPACE}
+spec:
+  selector: { app: mailpit }
+  ports:
+    - { name: smtp, port: 1025, targetPort: 1025 }
+    - { name: http, port: 8025, targetPort: 8025 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailpit
+  namespace: ${NAMESPACE}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mailpit }
+  template:
+    metadata:
+      labels: { app: mailpit }
+    spec:
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.35.1
+          env:
+            - { name: MP_MAX_MESSAGES, value: "2000" }
+            - { name: MP_SMTP_AUTH_ACCEPT_ANY, value: "true" }
+            - { name: MP_SMTP_AUTH_ALLOW_INSECURE, value: "true" }
+          ports:
+            - containerPort: 1025
+            - containerPort: 8025
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8025 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 128Mi }

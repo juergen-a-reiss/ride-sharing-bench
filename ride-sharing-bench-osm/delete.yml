@@ -1,0 +1,36 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Removes the OSM services from minikube. The imported data stays (a later site.yml
+# reuses it) unless -e wipe_data=true:
+#   ansible-playbook delete.yml
+#   ansible-playbook delete.yml -e wipe_data=true
+- name: Delete the OSM services
+  hosts: osm_servers
+  gather_facts: false
+  environment:
+    PATH: "{{ extra_path }}:/usr/bin:/bin"
+  vars:
+    kube_context: "{{ minikube_profile }}"
+    wipe_data: false
+  tasks:
+    - name: Namespace (deployments, jobs, services, ingress, claims)
+      kubernetes.core.k8s:
+        context: "{{ kube_context }}"
+        kind: Namespace
+        name: "{{ osm_namespace }}"
+        state: absent
+        wait: true
+        wait_timeout: 600
+
+    - name: Persistent volumes
+      kubernetes.core.k8s:
+        context: "{{ kube_context }}"
+        kind: PersistentVolume
+        name: "{{ osm_namespace }}-{{ item }}"
+        state: absent
+      loop: [source, overpass, nominatim, osrm]
+
+    - name: Imported data
+      ansible.builtin.command: "minikube ssh -p {{ minikube_profile }} -- sudo rm -rf {{ osm_data_root }}"
+      when: wipe_data | bool
+      changed_when: true

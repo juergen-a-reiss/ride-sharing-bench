@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Vite caches (incl. the e2e server's) live in node_modules/; Playwright output:
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+# Local overrides of .env (the committed .env holds dev defaults only)
+.env.local
+.env.*.local

@@ -1,0 +1,40 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Sets up Overpass, Nominatim and OSRM in minikube on the OSM server.
+#   ansible-playbook site.yml                   # everything (idempotent; re-run any time)
+#   ansible-playbook site.yml --tags overpass   # one service
+# The imports run one after the other — the RAM isn't enough to run them side by side.
+- name: OSM services for ride-sharing-bench
+  hosts: osm_servers
+  gather_facts: false
+  environment:
+    PATH: "{{ extra_path }}:/usr/bin:/bin"
+  vars:
+    kube_context: "{{ minikube_profile }}"
+    regions_text: "{{ osm_regions | join('\n') }}\n"
+    regions_hash: "{{ regions_text | hash('sha1') }}"
+  pre_tasks:
+    - name: Regions are Geofabrik paths
+      ansible.builtin.assert:
+        that:
+          - osm_regions | length > 0
+          - osm_regions | select('match', '^[a-z0-9-]+(/[a-z0-9-]+)*$') | list | length == osm_regions | length
+        fail_msg: "osm_regions must be Geofabrik paths like europe/germany/bayern"
+      tags: always
+  roles:
+    - { role: minikube, tags: [minikube] }
+    - { role: base, tags: [base] }
+    - { role: osm_data, tags: [data] }
+    - { role: overpass, tags: [overpass], when: osm_services.overpass }
+    - { role: nominatim, tags: [nominatim], when: osm_services.nominatim }
+    - { role: osrm, tags: [osrm], when: osm_services.osrm }
+  post_tasks:
+    - name: Summary
+      ansible.builtin.debug:
+        msg:
+          - "Regions:   {{ osm_regions | join(', ') }}"
+          - "Overpass:  https://{{ osm_host }}/overpass/api/interpreter"
+          - "Nominatim: https://{{ osm_host }}/nominatim/search?q=Hofheim&format=json"
+          - "OSRM:      https://{{ osm_host }}/osrm/route/v1/driving/10.52,50.03;10.52,49.99"
+          - "On your dev machine, /etc/hosts:  <server IP>  {{ osm_host }}"
+      tags: always

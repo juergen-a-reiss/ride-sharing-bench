@@ -1,0 +1,40 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Namespace, storage, TLS certificate and the ingress for osm_host.
+
+- name: Namespace
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ osm_namespace }}"
+        labels: { app.kubernetes.io/part-of: ride-sharing-bench-osm }
+
+# Static hostPath volumes in the minikube node: predictable paths, easy to wipe
+# (reset.yml), and they survive a "minikube stop". One per service.
+- name: Persistent volumes and claims
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    template: storage.yml.j2
+
+- name: TLS certificate (dev CA)
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      type: kubernetes.io/tls
+      metadata:
+        name: osm-tls
+        namespace: "{{ osm_namespace }}"
+      data:
+        tls.crt: "{{ lookup('file', osm_tls_cert) | b64encode }}"
+        tls.key: "{{ lookup('file', osm_tls_key) | b64encode }}"
+  no_log: true
+
+- name: Ingress https://{{ osm_host }}/{overpass,nominatim,osrm}/
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    template: ingress.yml.j2

@@ -1,0 +1,140 @@
+/* Copyright 2026 Dr. Juergen A. Reiss
+   SPDX-License-Identifier: EUPL-1.2 */
+/*
+ * Global (not scoped): Leaflet creates these elements itself, outside Vue's scoping.
+ * The bench pin: orange so it stands out from grey place dots and green targets; its
+ * tip marks the exact location.
+ */
+.bench-pin {
+  cursor: grab;
+}
+.bench-pin__head {
+  --pin-color: #e65100;
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  background: var(--pin-color);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bench-pin__head .mdi {
+  transform: rotate(45deg);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1;
+}
+/* Not a real Mitfahrbank (bus stop, car park, ...): white pin, coloured rim and symbol. */
+.bench-pin--other .bench-pin__head {
+  background: #fff;
+  border-color: var(--pin-color);
+}
+.bench-pin--other .bench-pin__head .mdi {
+  color: var(--pin-color);
+}
+/* Not confirmed: dashed rim. */
+.bench-pin--unknown .bench-pin__head {
+  border-style: dashed;
+}
+
+/* Map legend: the pin types, small. */
+.bench-legend {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 6px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+  padding: 6px 10px;
+  font: 12px/1.3 Roboto, sans-serif;
+  color: #333;
+}
+.bench-legend__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+.bench-legend__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--pin-color);
+  color: var(--pin-color);
+  background: #fff;
+  font-size: 13px;
+}
+.bench-legend__icon--bench {
+  background: var(--pin-color);
+  border-color: #fff;
+  box-shadow: 0 0 0 1px var(--pin-color);
+  color: #fff;
+}
+.bench-legend__icon--unknown {
+  border-style: dashed;
+}
+
+/* Pulse at the tip: feedback where exactly the bench was placed. */
+.bench-pin__ring {
+  position: absolute;
+  left: 6px;
+  top: 30px;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 0;
+  border: 3px solid #e65100;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.bench-pin__ring--pulse {
+  animation: bench-pin-pulse 1.1s ease-out 2;
+}
+@keyframes bench-pin-pulse {
+  from {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bench-pin__ring--pulse {
+    animation: none;
+  }
+}
+
+/* A cluster of benches on the overview map (leaflet.markercluster). */
+.bench-cluster__disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #e65100;
+  color: #fff;
+  font: 600 14px/1 Roboto, sans-serif;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 4px rgba(230, 81, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+/* Clusters split and merge smoothly while zooming. */
+.leaflet-cluster-anim .leaflet-marker-icon,
+.leaflet-cluster-anim .leaflet-marker-shadow {
+  transition: transform 0.3s ease-out, opacity 0.3s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-cluster-anim .leaflet-marker-icon,
+  .leaflet-cluster-anim .leaflet-marker-shadow {
+    transition: none;
+  }
+}

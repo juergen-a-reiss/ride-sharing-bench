@@ -1,0 +1,32 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+{% set volumes = {'source': '20Gi', 'overpass': '80Gi', 'nominatim': '150Gi', 'osrm': '40Gi'} %}
+{% for name, size in volumes.items() %}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ osm_namespace }}-{{ name }}
+  labels: { app.kubernetes.io/part-of: ride-sharing-bench-osm }
+spec:
+  capacity: { storage: {{ size }} }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef: { namespace: {{ osm_namespace }}, name: osm-{{ name }} }
+  hostPath:
+    path: {{ osm_data_root }}/{{ name }}
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: osm-{{ name }}
+  namespace: {{ osm_namespace }}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: {{ osm_namespace }}-{{ name }}
+  resources:
+    requests: { storage: {{ size }} }
+{% endfor %}

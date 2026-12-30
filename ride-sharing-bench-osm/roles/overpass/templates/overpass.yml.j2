@@ -1,0 +1,82 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: overpass
+  namespace: {{ osm_namespace }}
+  labels: { app: overpass }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: overpass }
+  template:
+    metadata:
+      labels: { app: overpass }
+      annotations:
+        # New regions -> new pod -> the initContainer wipes the old database.
+        ride-sharing-bench/regions: "{{ regions_hash }}"
+    spec:
+      initContainers:
+        # Wipes the database when the imported regions changed (/data/.regions records
+        # what it contains), so the image imports the new extract.
+        - name: wipe-on-region-change
+          image: {{ image_tools }}
+          command: [/bin/sh, -euc]
+          args:
+            - |
+              if ! cmp -s /osm/regions.txt /data/.regions; then
+                echo "New or changed regions - starting from an empty data directory"
+                find /data -mindepth 1 -delete
+                cp /osm/regions.txt /data/.regions
+              fi
+          volumeMounts:
+            - { name: source, mountPath: /osm, readOnly: true }
+            - { name: data, mountPath: /data }
+      containers:
+        - name: overpass
+          image: {{ image_overpass }}
+          ports:
+            - { containerPort: 80, name: http }
+          env:
+            - { name: OVERPASS_MODE, value: init }
+            - { name: OVERPASS_PLANET_URL, value: "file:///osm/merged.osm.pbf" }
+            # The image expects .osm.bz2; convert the .pbf with osmium (in the image).
+            - name: OVERPASS_PLANET_PREPROCESS
+              value: >-
+                mv /db/planet.osm.bz2 /db/planet.osm.pbf &&
+                osmium cat -o /db/planet.osm.bz2 /db/planet.osm.pbf &&
+                rm /db/planet.osm.pbf
+            - { name: OVERPASS_META, value: "no" }
+            - { name: OVERPASS_COMPRESSION, value: gz }
+            - { name: OVERPASS_USE_AREAS, value: "false" }
+            - { name: OVERPASS_STOP_AFTER_INIT, value: "false" }
+            - { name: OVERPASS_RATE_LIMIT, value: "{{ overpass_rate_limit }}" }
+            - { name: OVERPASS_MAX_TIMEOUT, value: "{{ overpass_max_timeout }}s" }
+            - { name: OVERPASS_ALLOW_DUPLICATE_QUERIES, value: "yes" }
+          resources:
+            requests: { memory: 1Gi, cpu: 500m }
+            limits: { memory: {{ overpass_memory_limit }} }
+          readinessProbe:
+            httpGet: { path: /api/status, port: http }
+            periodSeconds: 30
+            timeoutSeconds: 10
+          volumeMounts:
+            - { name: source, mountPath: /osm, readOnly: true }
+            - { name: data, mountPath: /db }
+      volumes:
+        - name: source
+          persistentVolumeClaim: { claimName: osm-source }
+        - name: data
+          persistentVolumeClaim: { claimName: osm-overpass }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: overpass
+  namespace: {{ osm_namespace }}
+spec:
+  selector: { app: overpass }
+  ports:
+    - { port: 80, targetPort: http, name: http }

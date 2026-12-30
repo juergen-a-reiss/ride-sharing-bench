@@ -1,0 +1,11 @@
+# Only gradlew, gradle/, the build files and src/ are copied into the image.
+build/
+.gradle/
+.kotlin/
+.idea/
+.vscode/
+out/
+bin/
+http/
+.claude/
+*.md

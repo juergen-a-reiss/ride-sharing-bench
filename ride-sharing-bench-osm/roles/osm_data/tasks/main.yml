@@ -1,0 +1,13 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Downloads the selected Geofabrik extracts (checksum-verified) and merges them into
+# one file, /osm/merged.osm.pbf, that every service imports. Skips the download when
+# the region list hasn't changed. /osm/regions.txt records what the file contains.
+- name: OSM extract
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: run_job
+  vars:
+    job_name: osm-download
+    job_template: "{{ playbook_dir }}/roles/osm_data/templates/download-job.yml.j2"
+    job_timeout: "{{ wait_osm_download }}"

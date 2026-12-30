@@ -1,0 +1,63 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+spring:
+  application:
+    name: ride-sharing-bench-backend
+  mongodb:
+    # e.g. mongodb://user:pw@host1,host2,host3/ride-sharing-bench?replicaSet=rs0
+    uri: ${MONGODB_URI}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI}
+  data:
+    web:
+      pageable:
+        # Hard cap so a client can't ask for the whole collection in one page.
+        max-page-size: 100
+  mvc:
+    problemdetails:
+      enabled: true
+  web:
+    error:
+      include-stacktrace: never
+
+ride-sharing-bench:
+  security:
+    # Never disable outside local development (see application-dev.yaml).
+    enabled: true
+    # Keycloak client whose client roles (resource_access.<client-id>.roles) become
+    # Spring authorities, e.g. role "bench-admin" -> ROLE_bench-admin.
+    client-id: ${OIDC_CLIENT_ID:ride-sharing-bench}
+  cors:
+    # Comma separated, e.g. https://www.mitfahrbank.example
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  trips:
+    # Secret for driver pseudonyms — set RIDE_SHARING_BENCH_PSEUDONYM_KEY in production
+    # (the default is for local development only).
+    pseudonym-key: ${RIDE_SHARING_BENCH_PSEUDONYM_KEY:dev-only-pseudonym-key}
+  places:
+    # OpenStreetMap Overpass endpoints for filling the place catalogue, tried in order.
+    # Public instances are meant for light use; production should run its own
+    # (RIDE_SHARING_BENCH_PLACES_OVERPASS_URLS, comma separated).
+    overpass-urls: https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter
+    timeout: 60s
+
+logging:
+  structured:
+    format:
+      # JSON (Elastic Common Schema) on stdout for log collectors; dev/test use plain text.
+      console: ecs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

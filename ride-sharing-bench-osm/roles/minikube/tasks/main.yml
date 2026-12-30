@@ -1,0 +1,126 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# minikube on the OSM server: docker driver, ingress reachable from the LAN (node ports
+# 80/443 published on the host), Python Kubernetes client for the k8s modules.
+
+- name: Docker is installed and usable by {{ ansible_user | default('the SSH user') }}
+  ansible.builtin.command: docker info --format json
+  changed_when: false
+  # A failure here usually means: user not in the docker group (sudo usermod -aG docker <user>, log in again).
+
+- name: Installed minikube version
+  ansible.builtin.command: minikube version --short
+  changed_when: false
+  failed_when: false
+  register: minikube_installed
+
+- name: Install minikube {{ minikube_version }} (checksum-verified)
+  ansible.builtin.get_url:
+    url: "https://github.com/kubernetes/minikube/releases/download/{{ minikube_version }}/minikube-linux-amd64"
+    checksum: "sha256:https://github.com/kubernetes/minikube/releases/download/{{ minikube_version }}/minikube-linux-amd64.sha256"
+    dest: /usr/local/bin/minikube
+    mode: "0755"
+    owner: root
+    group: root
+  become: true
+  when: minikube_installed.rc != 0
+
+- name: Python Kubernetes client (kubernetes.core needs >= 24.2)
+  ansible.builtin.command: >-
+    {{ ansible_playbook_python if ansible_connection | default('ssh') == 'local' else 'python3' }} -c
+    "import kubernetes, sys; sys.exit(0 if tuple(map(int, kubernetes.__version__.split('.')[:2])) >= (24, 2) else 1)"
+  changed_when: false
+  failed_when: false
+  register: kube_client
+
+- name: Install the Python Kubernetes client
+  ansible.builtin.apt:
+    name: [python3-kubernetes]
+    state: present
+    update_cache: true
+  become: true
+  when: kube_client.rc != 0
+
+- name: Docker root directory
+  ansible.builtin.command: !unsafe "docker info --format '{{.DockerRootDir}}'"
+  changed_when: false
+  register: docker_root
+
+- name: Free space in the docker root directory (the OSM data lands there)
+  ansible.builtin.command: "df --output=avail -BG {{ docker_root.stdout }}"
+  changed_when: false
+  register: docker_free
+
+- name: State of the minikube profile
+  ansible.builtin.command: "minikube profile list -o json"
+  changed_when: false
+  failed_when: false
+  register: profiles
+
+- name: Create the minikube profile (ingress ports 80/443 published on the host)
+  ansible.builtin.command: >-
+    minikube start -p {{ minikube_profile }} --driver=docker --keep-context
+    --cpus={{ minikube_cpus }} --memory={{ minikube_memory }}
+    --ports=80:80 --ports=443:443
+  when: minikube_profile not in existing_profiles
+  vars:
+    # No profile yet: minikube prints an error instead of JSON.
+    existing_profiles: >-
+      {{ ((profiles.stdout if profiles.stdout is match('\s*\{') else '{}') | from_json).get('valid', [])
+         | map(attribute='Name') | list }}
+  register: created
+
+- name: Start the minikube profile (if it exists but is stopped)
+  ansible.builtin.command: "minikube start -p {{ minikube_profile }} --keep-context"
+  when: created is skipped
+  register: started
+  changed_when: "'Done!' in started.stdout and 'Updating the running' not in started.stdout"
+
+# The data imported earlier counts as available: it is replaced, not added to, so a
+# re-run after the first import must not fail for lack of the space it already uses.
+- name: Space the OSM data already takes in the minikube node
+  ansible.builtin.command: "minikube ssh -p {{ minikube_profile }} -- sudo du -s -BG {{ osm_data_root }}"
+  changed_when: false
+  failed_when: false # no data yet
+  register: osm_used
+
+- name: Enough disk space
+  ansible.builtin.assert:
+    that: (free_gb | int + used_gb | int) >= (osm_min_free_gb | int)
+    fail_msg: >-
+      Only {{ free_gb }} GB free in {{ docker_root.stdout }} (plus {{ used_gb }} GB of OSM data already there),
+      need {{ osm_min_free_gb }} GB
+  vars:
+    free_gb: "{{ docker_free.stdout_lines[-1] | regex_replace('G', '') | trim | int }}"
+    used_gb: "{{ (osm_used.stdout | regex_search('^\\s*(\\d+)G', '\\1', multiline=True) or ['0']) | first | int if osm_used.rc == 0 else 0 }}"
+
+- name: Published ports of the minikube node
+  ansible.builtin.command: "docker port {{ minikube_profile }}"
+  changed_when: false
+  register: node_ports
+
+- name: Ingress is reachable from the network (ports 80/443 published)
+  ansible.builtin.assert:
+    that:
+      - node_ports.stdout is search('^443/tcp -> 0\.0\.0\.0:443', multiline=True)
+      - node_ports.stdout is search('^80/tcp -> 0\.0\.0\.0:80', multiline=True)
+    fail_msg: >-
+      The minikube profile '{{ minikube_profile }}' was created without --ports=80:80 --ports=443:443,
+      so the ingress can't be reached from your network. Ports can only be set when the profile is
+      created: run 'minikube delete -p {{ minikube_profile }}' on the server (this deletes everything
+      in that cluster) and run this playbook again.
+
+- name: Ingress addon
+  ansible.builtin.command: "minikube addons enable ingress -p {{ minikube_profile }}"
+  register: ingress
+  changed_when: "'already enabled' not in (ingress.stdout + ingress.stderr)"
+
+- name: Ingress controller is ready
+  kubernetes.core.k8s_info:
+    context: "{{ kube_context }}"
+    kind: Deployment
+    namespace: ingress-nginx
+    name: ingress-nginx-controller
+    wait: true
+    wait_condition: { type: Available, status: "True" }
+    wait_timeout: 300

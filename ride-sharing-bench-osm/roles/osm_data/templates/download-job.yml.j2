@@ -1,0 +1,59 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: osm-download
+  namespace: {{ osm_namespace }}
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: {{ image_tools }}
+          resources:
+            requests: { memory: 512Mi }
+            limits: { memory: 4Gi }
+          env:
+            # Validated in site.yml: Geofabrik paths only.
+            - { name: REGIONS, value: "{{ osm_regions | join(' ') }}" }
+            - { name: DEBIAN_FRONTEND, value: noninteractive }
+          volumeMounts:
+            - { name: source, mountPath: /osm }
+          command: [/bin/bash, -euo, pipefail, -c]
+          args:
+            - |
+{% raw %}
+              cd /osm
+              printf '%s\n' $REGIONS > regions.wanted
+              if [ -f merged.osm.pbf ] && cmp -s regions.wanted regions.txt; then
+                echo "Up to date: $(tr '\n' ' ' < regions.txt)"; rm regions.wanted; exit 0
+              fi
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends curl ca-certificates osmium-tool > /dev/null
+              files=()
+              while read -r region; do
+                file="$(echo "$region" | tr / _).osm.pbf"
+                echo "Downloading $region"
+                curl -fsSL --retry 5 -o "$file.part" "https://download.geofabrik.de/$region-latest.osm.pbf"
+                curl -fsSL --retry 5 -o "$file.md5" "https://download.geofabrik.de/$region-latest.osm.pbf.md5"
+                echo "$(cut -d' ' -f1 "$file.md5")  $file.part" | md5sum -c -
+                mv "$file.part" "$file"; rm "$file.md5"
+                files+=("$file")
+              done < regions.wanted
+              if [ "${#files[@]}" -eq 1 ]; then
+                mv "${files[0]}" merged.osm.pbf.part
+              else
+                echo "Merging ${#files[@]} extracts"
+                osmium merge --overwrite -o merged.osm.pbf.part -f pbf "${files[@]}"
+                rm -f "${files[@]}"
+              fi
+              mv merged.osm.pbf.part merged.osm.pbf
+              mv regions.wanted regions.txt
+              ls -lh merged.osm.pbf
+{% endraw %}
+      volumes:
+        - name: source
+          persistentVolumeClaim: { claimName: osm-source }

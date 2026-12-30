@@ -1,0 +1,50 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Throws away a service's data so the next site.yml run imports it again, e.g. after a
+# failed import:
+#   ansible-playbook reset.yml -e service=nominatim      (overpass / nominatim / osrm / source / all)
+#   ansible-playbook site.yml
+- name: Reset OSM service data
+  hosts: osm_servers
+  gather_facts: false
+  environment:
+    PATH: "{{ extra_path }}:/usr/bin:/bin"
+  vars:
+    kube_context: "{{ minikube_profile }}"
+    known: [overpass, nominatim, osrm, source]
+    selected: "{{ known if service == 'all' else [service] }}"
+  tasks:
+    - name: Service is known
+      ansible.builtin.assert:
+        that: service is defined and (service == 'all' or service in known)
+        fail_msg: "Use -e service=overpass|nominatim|osrm|source|all"
+
+    - name: Stop the services using the data
+      kubernetes.core.k8s:
+        context: "{{ kube_context }}"
+        kind: Deployment
+        namespace: "{{ osm_namespace }}"
+        name: "{{ item }}"
+        state: absent
+        wait: true
+      loop: "{{ ['overpass', 'nominatim', 'osrm'] if 'source' in selected else selected | difference(['source']) }}"
+
+    - name: Remove the osrm-prepare job
+      kubernetes.core.k8s:
+        context: "{{ kube_context }}"
+        kind: Job
+        namespace: "{{ osm_namespace }}"
+        name: osrm-prepare
+        state: absent
+        delete_options: { propagationPolicy: Foreground }
+        wait: true
+      when: "'osrm' in selected"
+
+    - name: Wipe the data directories in the minikube node
+      ansible.builtin.command: "minikube ssh -p {{ minikube_profile }} -- sudo rm -rf {{ osm_data_root }}/{{ item }}"
+      loop: "{{ selected }}"
+      changed_when: true
+
+    - name: Next step
+      ansible.builtin.debug:
+        msg: "Data of {{ selected | join(', ') }} removed. Run 'ansible-playbook site.yml' to import again."

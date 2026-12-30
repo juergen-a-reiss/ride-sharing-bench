@@ -1,0 +1,2702 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Ride-Sharing Bench API",
+        "description": "Mitfahrbank backend",
+        "version": "v1"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8081",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Trips",
+            "description": "Drivers' offers, shown at the benches on the way"
+        },
+        {
+            "name": "Notifications",
+            "description": "The caller's inbox (polled by the app until push exists)"
+        },
+        {
+            "name": "Benches",
+            "description": "Mitfahrb\u00e4nke"
+        },
+        {
+            "name": "Ride requests",
+            "description": "A passenger's saved requests; new matching offers notify them"
+        },
+        {
+            "name": "Problem reports",
+            "description": "Users report problems with what the app collected; bench admins read them"
+        },
+        {
+            "name": "Places",
+            "description": "Cities, towns, villages and districts that can be a bench's target"
+        },
+        {
+            "name": "Regions",
+            "description": "Scope for list, map and editor: countries, states, areas, circles"
+        }
+    ],
+    "paths": {
+        "/api/v1/benches/{id}": {
+            "get": {
+                "tags": [
+                    "Benches"
+                ],
+                "operationId": "findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BenchResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Benches"
+                ],
+                "operationId": "update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BenchRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BenchResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Benches"
+                ],
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips": {
+            "get": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Offers passengers at a bench can still catch; optionally only those arriving at the bench between from and to",
+                "operationId": "atBench",
+                "parameters": [
+                    {
+                        "name": "benchId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TripResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Offer a trip; the start point is used for the calculation only",
+                "operationId": "offer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TripRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/{id}/views": {
+            "post": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Count a passenger looking at the offer",
+                "operationId": "view",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/{id}/passengers": {
+            "post": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Accept the offer as a passenger, waiting at one of its benches; the driver is notified",
+                "operationId": "accept",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcceptTripRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/{id}/passengers/{acceptanceId}/reject": {
+            "post": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Driver: reject a passenger (can't pick them up); the passenger is notified",
+                "operationId": "reject",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "acceptanceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/{id}/passengers/{acceptanceId}/confirm": {
+            "post": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Driver: confirm a passenger; the passenger is notified",
+                "operationId": "confirm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "acceptanceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/preview": {
+            "post": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Calculate an offer (benches on the way, times) without storing it",
+                "operationId": "preview",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TripRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripPreviewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/ride-requests": {
+            "post": {
+                "tags": [
+                    "Ride requests"
+                ],
+                "summary": "Save a request: a bench, one of its targets, a time and window",
+                "operationId": "create",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RideRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RideRequestResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/problem-reports": {
+            "get": {
+                "tags": [
+                    "Problem reports"
+                ],
+                "summary": "The newest reports (role bench-admin)",
+                "operationId": "list",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProblemReportSummaryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Problem reports"
+                ],
+                "summary": "Report a problem (any logged-in user)",
+                "operationId": "create_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProblemReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemReportCreatedResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/notifications/read": {
+            "post": {
+                "tags": [
+                    "Notifications"
+                ],
+                "summary": "Mark all notifications as read",
+                "operationId": "markAllRead",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/benches": {
+            "get": {
+                "tags": [
+                    "Benches"
+                ],
+                "operationId": "findAll",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PLANNED",
+                                "ACTIVE",
+                                "INACTIVE",
+                                "RETIRED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Only benches of these types (repeat the parameter or separate by commas)",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "BENCH",
+                                    "PICKUP_POINT",
+                                    "BUS_STOP",
+                                    "CARPOOL_PARKING",
+                                    "OTHER",
+                                    "UNKNOWN"
+                                ]
+                            },
+                            "uniqueItems": true
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Only benches whose name contains this text (case-insensitive)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
+                        }
+                    },
+                    {
+                        "name": "region",
+                        "in": "query",
+                        "description": "Only benches inside this region (GET /api/v1/regions/...), e.g. state:DE-BY",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page index (0..N)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "The size of the page to be returned",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageResponseBenchResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Benches"
+                ],
+                "operationId": "create_2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BenchRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BenchResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/{id}": {
+            "get": {
+                "tags": [
+                    "Trips"
+                ],
+                "operationId": "findById_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Cancel a trip (driver only); waiting passengers are notified",
+                "operationId": "cancel",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/mine": {
+            "get": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "As a driver: the caller's current and upcoming trips (not cancelled ones)",
+                "operationId": "mine",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TripResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/trips/accepted": {
+            "get": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "As a passenger: the trips the caller accepted (also rejected / cancelled ones)",
+                "operationId": "accepted",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TripResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/ride-requests/mine": {
+            "get": {
+                "tags": [
+                    "Ride requests"
+                ],
+                "summary": "The caller's requests whose window isn't over, soonest first, with the matching offers",
+                "operationId": "mine_1",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RideRequestResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/regions/{id}": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "A region with its outline",
+                "operationId": "detail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegionDetailResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/regions/subdivisions": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "A country's states (Bundesl\u00e4nder, Kantone, ...), alphabetically",
+                "operationId": "subdivisions",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]{2}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SubdivisionResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/regions/search": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "Areas and circles: \"Unterfranken\", \"Rh\u00f6n-Grabfeld\", \"97070\", \"W\u00fcrzburg, 20 km\"",
+                "operationId": "search",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DE",
+                            "pattern": "^[A-Za-z]{2}$"
+                        }
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "description": "Only inside this region, e.g. state:DE-BY",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegionSearchResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/regions/countries": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "The countries the app covers",
+                "operationId": "countries",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CountryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/problem-reports/{id}": {
+            "get": {
+                "tags": [
+                    "Problem reports"
+                ],
+                "summary": "One report with its diagnostics (role bench-admin)",
+                "operationId": "get",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemReportResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/places/nearby": {
+            "get": {
+                "tags": [
+                    "Places"
+                ],
+                "summary": "Places that qualify as targets around a location",
+                "description": "Default radius: a bench's targets (20 km). Trip targets: radius = the maximum trip distance (30 km). A bench's direction: up to 50 km, usually with kinds=CITY,TOWN,VILLAGE.",
+                "operationId": "nearby",
+                "parameters": [
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double",
+                            "maximum": 90.0,
+                            "minimum": -90.0
+                        }
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double",
+                            "maximum": 180.0,
+                            "minimum": -180.0
+                        }
+                    },
+                    {
+                        "name": "radiusMeters",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "kinds",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "CITY",
+                                    "TOWN",
+                                    "VILLAGE",
+                                    "SUBURB",
+                                    "QUARTER"
+                                ]
+                            },
+                            "uniqueItems": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NearbyPlacesResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/notifications": {
+            "get": {
+                "tags": [
+                    "Notifications"
+                ],
+                "summary": "Newest first; `since` returns only newer ones (for polling)",
+                "operationId": "inbox",
+                "parameters": [
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/NotificationResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/benches/search": {
+            "get": {
+                "tags": [
+                    "Benches"
+                ],
+                "summary": "Active benches whose name contains the text (max. 30)",
+                "operationId": "search_1",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 2
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/BenchResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/benches/nearby": {
+            "get": {
+                "tags": [
+                    "Benches"
+                ],
+                "summary": "Active benches around a point, nearest first (max. 30)",
+                "operationId": "nearby_1",
+                "parameters": [
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double",
+                            "maximum": 90.0,
+                            "minimum": -90.0
+                        }
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double",
+                            "maximum": 180.0,
+                            "minimum": -180.0
+                        }
+                    },
+                    {
+                        "name": "radiusMeters",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 5000,
+                            "maximum": 30000,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/NearbyBenchResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/trips/{id}/passengers/me": {
+            "delete": {
+                "tags": [
+                    "Trips"
+                ],
+                "summary": "Withdraw the caller's acceptance (until 15 min after the expected arrival); the driver is notified",
+                "operationId": "withdraw",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/ride-requests/{id}": {
+            "delete": {
+                "tags": [
+                    "Ride requests"
+                ],
+                "summary": "Delete one of the caller's requests",
+                "operationId": "delete_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer-jwt": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AddressDto": {
+                "type": "object",
+                "properties": {
+                    "street": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200,
+                        "minLength": 0
+                    },
+                    "postalCode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9]{5}$"
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "countryCode": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                    }
+                },
+                "required": [
+                    "countryCode"
+                ]
+            },
+            "BenchRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000,
+                        "minLength": 0
+                    },
+                    "location": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/GeoPointDto"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "address": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressDtoRequest"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "targetIds": {
+                        "type": "array",
+                        "description": "Ids of the bench's targets, from GET /api/v1/places/nearby. Replaces the current list.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 20,
+                        "minItems": 0
+                    },
+                    "directionId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Optional: a place (GET /api/v1/places/nearby, up to 50 km) the bench's side of the road leads to, e.g. \"Richtung W\u00fcrzburg\". Then all targets must lie in that direction.",
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "What the pickup point is; default: a real Mitfahrbank.",
+                        "enum": [
+                            "BENCH",
+                            "PICKUP_POINT",
+                            "BUS_STOP",
+                            "CARPOOL_PARKING",
+                            "OTHER",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PLANNED",
+                            "ACTIVE",
+                            "INACTIVE",
+                            "RETIRED"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int64",
+                        "description": "Required on update: the version last read. A mismatch yields 409 Conflict."
+                    }
+                },
+                "required": [
+                    "location",
+                    "name"
+                ]
+            },
+            "GeoPointDto": {
+                "type": "object",
+                "properties": {
+                    "latitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "format": "double",
+                        "maximum": 90.0,
+                        "minimum": -90.0
+                    },
+                    "longitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "format": "double",
+                        "maximum": 180.0,
+                        "minimum": -180.0
+                    }
+                },
+                "required": [
+                    "latitude",
+                    "longitude"
+                ]
+            },
+            "BenchResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "location": {
+                        "$ref": "#/components/schemas/GeoPointDto"
+                    },
+                    "address": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressDto"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "targets": {
+                        "type": "array",
+                        "description": "Nearest first",
+                        "items": {
+                            "$ref": "#/components/schemas/PlaceResponse"
+                        }
+                    },
+                    "direction": {
+                        "description": "The side of the road: traffic towards this place stops here. Null: both directions.",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/PlaceResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "BENCH",
+                            "PICKUP_POINT",
+                            "BUS_STOP",
+                            "CARPOOL_PARKING",
+                            "OTHER",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PLANNED",
+                            "ACTIVE",
+                            "INACTIVE",
+                            "RETIRED"
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modifiedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "address",
+                    "createdAt",
+                    "description",
+                    "direction",
+                    "id",
+                    "location",
+                    "modifiedAt",
+                    "name",
+                    "status",
+                    "targets",
+                    "type",
+                    "version"
+                ]
+            },
+            "NearbyTownResponse": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "distanceKm": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "distanceKm",
+                    "name"
+                ]
+            },
+            "PlaceResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Stable id, e.g. \"osm:node:240109189\""
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "CITY",
+                            "TOWN",
+                            "VILLAGE",
+                            "SUBURB",
+                            "QUARTER"
+                        ]
+                    },
+                    "parentName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "For districts (SUBURB, QUARTER): the city or town they belong to"
+                    },
+                    "location": {
+                        "$ref": "#/components/schemas/GeoPointDto"
+                    },
+                    "distanceMeters": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Line-of-sight distance to the bench / requested point, in meters"
+                    },
+                    "near": {
+                        "description": "Only when other places in the list look the same (name and town): the nearest town, to tell them apart",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/NearbyTownResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "distanceMeters",
+                    "id",
+                    "kind",
+                    "location",
+                    "name",
+                    "near",
+                    "parentName"
+                ]
+            },
+            "TripRequest": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "description": "Where the trip starts. Used for the calculation only \u2014 not stored.",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/GeoPointDto"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "targetId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A place from GET /api/v1/places/nearby (radius = max trip distance)",
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "departureAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "ignoredBenchIds": {
+                        "type": "array",
+                        "description": "Benches the driver doesn't want to offer the trip at (kept on the phone)",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 500,
+                        "minItems": 0
+                    }
+                },
+                "required": [
+                    "departureAt",
+                    "start",
+                    "targetId"
+                ]
+            },
+            "MyAcceptanceResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "benchId": {
+                        "type": "string"
+                    },
+                    "benchName": {
+                        "type": "string"
+                    },
+                    "targetName": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDING",
+                            "CONFIRMED",
+                            "REJECTED"
+                        ]
+                    },
+                    "expectedArrivalAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Expected time the driver arrives at the passenger's bench"
+                    },
+                    "passengersAtBench": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Passengers known to wait at this bench for this trip, including the caller"
+                    },
+                    "withdrawableUntil": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Until when the passenger can withdraw"
+                    }
+                },
+                "required": [
+                    "benchId",
+                    "benchName",
+                    "expectedArrivalAt",
+                    "id",
+                    "passengersAtBench",
+                    "status",
+                    "targetName",
+                    "withdrawableUntil"
+                ]
+            },
+            "TripPassengerResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "benchId": {
+                        "type": "string"
+                    },
+                    "benchName": {
+                        "type": "string"
+                    },
+                    "targetName": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDING",
+                            "CONFIRMED",
+                            "REJECTED"
+                        ]
+                    },
+                    "acceptedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "acceptedAt",
+                    "benchId",
+                    "benchName",
+                    "id",
+                    "name",
+                    "status",
+                    "targetName"
+                ]
+            },
+            "TripResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/TripTargetResponse"
+                    },
+                    "driverName": {
+                        "type": "string",
+                        "description": "The driver's first name"
+                    },
+                    "driverRef": {
+                        "type": "string",
+                        "description": "Stable pseudonym of the driver (same for all their trips) \u2014 for passengers' ignore lists"
+                    },
+                    "departureAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "Only for the driver: with the times at the benches it would reveal the start"
+                    },
+                    "expectedArrivalAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "Expected arrival at the target \u2014 only for the driver (see departureAt)"
+                    },
+                    "distanceMeters": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "description": "Route length start -> target \u2014 only for the driver"
+                    },
+                    "expectedDurationSeconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "description": "Trip time start -> target \u2014 only for the driver"
+                    },
+                    "routing": {
+                        "type": "string"
+                    },
+                    "stops": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TripStopResponse"
+                        }
+                    },
+                    "views": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "How often passengers looked at the offer"
+                    },
+                    "passengerCount": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Passengers who accepted and weren't rejected"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "description": "All acceptances \u2014 only for the driver; empty for everyone else",
+                        "items": {
+                            "$ref": "#/components/schemas/TripPassengerResponse"
+                        }
+                    },
+                    "myAcceptance": {
+                        "description": "The caller's own acceptance, if any",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MyAcceptanceResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "mine": {
+                        "type": "boolean",
+                        "description": "Whether the caller is the driver"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "OFFERED",
+                            "CANCELLED"
+                        ]
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "departureAt",
+                    "distanceMeters",
+                    "driverName",
+                    "driverRef",
+                    "expectedArrivalAt",
+                    "expectedDurationSeconds",
+                    "id",
+                    "mine",
+                    "myAcceptance",
+                    "passengerCount",
+                    "passengers",
+                    "routing",
+                    "status",
+                    "stops",
+                    "target",
+                    "version",
+                    "views"
+                ]
+            },
+            "TripStopResponse": {
+                "type": "object",
+                "properties": {
+                    "benchId": {
+                        "type": "string"
+                    },
+                    "benchName": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "$ref": "#/components/schemas/GeoPointDto"
+                    },
+                    "benchType": {
+                        "type": "string",
+                        "enum": [
+                            "BENCH",
+                            "PICKUP_POINT",
+                            "BUS_STOP",
+                            "CARPOOL_PARKING",
+                            "OTHER",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "detourMeters": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "description": "Extra meters the driver drives to pass this bench \u2014 only for the driver (it depends on the start)"
+                    },
+                    "expectedArrivalAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "Expected time of arrival at the bench \u2014 for the driver at every stop, for others only at the bench they asked about (GET /trips?benchId) or accepted at: several times together would reveal the start"
+                    },
+                    "waitingPassengers": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Passengers known to wait here for this trip (pending or confirmed)"
+                    }
+                },
+                "required": [
+                    "benchId",
+                    "benchName",
+                    "benchType",
+                    "detourMeters",
+                    "expectedArrivalAt",
+                    "location",
+                    "waitingPassengers"
+                ]
+            },
+            "TripTargetResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "CITY",
+                            "TOWN",
+                            "VILLAGE",
+                            "SUBURB",
+                            "QUARTER"
+                        ]
+                    },
+                    "parentName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "location": {
+                        "$ref": "#/components/schemas/GeoPointDto"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "location",
+                    "name",
+                    "parentName"
+                ]
+            },
+            "AcceptTripRequest": {
+                "type": "object",
+                "properties": {
+                    "benchId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The bench (one of the trip's stops) where the passenger waits",
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "targetId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Where the passenger wants to go: one of the bench's targets",
+                        "maxLength": 64,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "benchId",
+                    "targetId"
+                ]
+            },
+            "TripPreviewResponse": {
+                "type": "object",
+                "properties": {
+                    "target": {
+                        "$ref": "#/components/schemas/TripTargetResponse"
+                    },
+                    "departureAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expectedArrivalAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "distanceMeters": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "expectedDurationSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "routing": {
+                        "type": "string"
+                    },
+                    "stops": {
+                        "type": "array",
+                        "description": "Benches on the way the offer would be shown at, in driving order",
+                        "items": {
+                            "$ref": "#/components/schemas/TripStopResponse"
+                        }
+                    },
+                    "ignoredStops": {
+                        "type": "array",
+                        "description": "Benches on the way the driver ignores",
+                        "items": {
+                            "$ref": "#/components/schemas/TripStopResponse"
+                        }
+                    },
+                    "route": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "The road route start -> stops -> target for the map; null without road routing. Only in the preview, never stored with the trip (it begins at the driver's start).",
+                        "items": {
+                            "$ref": "#/components/schemas/GeoPointDto"
+                        }
+                    }
+                },
+                "required": [
+                    "departureAt",
+                    "distanceMeters",
+                    "expectedArrivalAt",
+                    "expectedDurationSeconds",
+                    "ignoredStops",
+                    "route",
+                    "routing",
+                    "stops",
+                    "target"
+                ]
+            },
+            "RideRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "benchId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "targetId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Where the passenger wants to go: one of the bench's targets",
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When the passenger wants to be picked up"
+                    },
+                    "windowMinutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "description": "Offers arriving at the bench up to this many minutes before / after the time match",
+                        "maximum": 360,
+                        "minimum": 15
+                    }
+                },
+                "required": [
+                    "benchId",
+                    "targetId",
+                    "time",
+                    "windowMinutes"
+                ]
+            },
+            "RideRequestResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "benchId": {
+                        "type": "string"
+                    },
+                    "benchName": {
+                        "type": "string"
+                    },
+                    "targetId": {
+                        "type": "string"
+                    },
+                    "targetName": {
+                        "type": "string"
+                    },
+                    "time": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "windowMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "matchingOffers": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Open offers (not the caller's own) stopping at the bench within the window, right now"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "benchId",
+                    "benchName",
+                    "createdAt",
+                    "from",
+                    "id",
+                    "matchingOffers",
+                    "targetId",
+                    "targetName",
+                    "time",
+                    "to",
+                    "windowMinutes"
+                ]
+            },
+            "ProblemReportRequest": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "DRIVE",
+                            "RIDE",
+                            "TRIPS",
+                            "ACCOUNT",
+                            "MAP",
+                            "OTHER",
+                            null
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 4000,
+                        "minLength": 10
+                    },
+                    "appVersion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50,
+                        "minLength": 0
+                    },
+                    "platform": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50,
+                        "minLength": 0
+                    },
+                    "includesLocation": {
+                        "type": "boolean",
+                        "description": "Whether the diagnostics contain location data (start points, GPS) \u2014 the user's consent"
+                    },
+                    "diagnostics": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "What the app collected: device, versions, recent API calls and errors, form state (free-form JSON)"
+                    }
+                },
+                "required": [
+                    "category",
+                    "description"
+                ]
+            },
+            "ProblemReportCreatedResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Reference for the user (and for us)"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id"
+                ]
+            },
+            "BoundsResponse": {
+                "type": "object",
+                "properties": {
+                    "south": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "west": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "north": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "east": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "east",
+                    "north",
+                    "south",
+                    "west"
+                ]
+            },
+            "RegionDetailResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "STATE",
+                            "DISTRICT",
+                            "COUNTY",
+                            "MUNICIPALITY",
+                            "POSTCODE",
+                            "AREA",
+                            "RADIUS"
+                        ]
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "bounds": {
+                        "$ref": "#/components/schemas/BoundsResponse"
+                    },
+                    "radiusMeters": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "outline": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Outline as GeoJSON geometry (Polygon / MultiPolygon), if known"
+                    },
+                    "approximate": {
+                        "type": "boolean",
+                        "description": "True: only an approximate box was available (OSM server unreachable or no data there)"
+                    }
+                },
+                "required": [
+                    "approximate",
+                    "bounds",
+                    "id",
+                    "kind",
+                    "latitude",
+                    "longitude",
+                    "name",
+                    "outline",
+                    "radiusMeters"
+                ]
+            },
+            "SubdivisionResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Region id, e.g. state:DE-BY"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "ISO 3166-2, e.g. DE-BY"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Official name in the country's language"
+                    },
+                    "bounds": {
+                        "$ref": "#/components/schemas/BoundsResponse",
+                        "description": "Approximate bounding box"
+                    }
+                },
+                "required": [
+                    "bounds",
+                    "code",
+                    "id",
+                    "name"
+                ]
+            },
+            "RegionResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Region id for GET /benches?region=..., e.g. osm:relation:62611 or circle:49.79130,9.95350,20000"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "STATE",
+                            "DISTRICT",
+                            "COUNTY",
+                            "MUNICIPALITY",
+                            "POSTCODE",
+                            "AREA",
+                            "RADIUS"
+                        ]
+                    },
+                    "context": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Where it lies, e.g. \"Unterfranken, Bayern\""
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "bounds": {
+                        "$ref": "#/components/schemas/BoundsResponse"
+                    },
+                    "radiusMeters": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "description": "For circles (kind RADIUS)"
+                    },
+                    "near": {
+                        "description": "Only when other results look the same (name, kind, context): the nearest town, to tell them apart",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/NearbyTownResponse"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "bounds",
+                    "context",
+                    "id",
+                    "kind",
+                    "latitude",
+                    "longitude",
+                    "name",
+                    "near",
+                    "radiusMeters"
+                ]
+            },
+            "RegionSearchResponse": {
+                "type": "object",
+                "properties": {
+                    "regions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RegionResponse"
+                        }
+                    },
+                    "complete": {
+                        "type": "boolean",
+                        "description": "False: areas from OpenStreetMap were unavailable \u2014 only circles around places"
+                    }
+                },
+                "required": [
+                    "complete",
+                    "regions"
+                ]
+            },
+            "CountryResponse": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "ISO 3166-1 alpha-2; the client shows the name in its language"
+                    },
+                    "subdivisionType": {
+                        "type": "string",
+                        "description": "What the country calls its subdivisions: Bundesland, Kanton, D\u00e9partement ...",
+                        "enum": [
+                            "STATE",
+                            "CANTON",
+                            "DEPARTMENT",
+                            "REGION"
+                        ]
+                    },
+                    "bounds": {
+                        "$ref": "#/components/schemas/BoundsResponse"
+                    }
+                },
+                "required": [
+                    "bounds",
+                    "code",
+                    "subdivisionType"
+                ]
+            },
+            "ProblemReportSummaryResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "createdBy": {
+                        "type": "string"
+                    },
+                    "reporterName": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "DRIVE",
+                            "RIDE",
+                            "TRIPS",
+                            "ACCOUNT",
+                            "MAP",
+                            "OTHER"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "appVersion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "platform": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "includesLocation": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "appVersion",
+                    "category",
+                    "createdAt",
+                    "createdBy",
+                    "description",
+                    "id",
+                    "includesLocation",
+                    "platform",
+                    "reporterName"
+                ]
+            },
+            "ProblemReportResponse": {
+                "type": "object",
+                "properties": {
+                    "summary": {
+                        "$ref": "#/components/schemas/ProblemReportSummaryResponse"
+                    },
+                    "diagnostics": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "As collected by the app"
+                    }
+                },
+                "required": [
+                    "diagnostics",
+                    "summary"
+                ]
+            },
+            "NearbyPlacesResponse": {
+                "type": "object",
+                "properties": {
+                    "radiusMeters": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "The search radius, in meters"
+                    },
+                    "places": {
+                        "type": "array",
+                        "description": "Nearest first",
+                        "items": {
+                            "$ref": "#/components/schemas/PlaceResponse"
+                        }
+                    }
+                },
+                "required": [
+                    "places",
+                    "radiusMeters"
+                ]
+            },
+            "NotificationResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "PASSENGER_ACCEPTED",
+                            "PASSENGER_CANCELLED",
+                            "ACCEPTANCE_CONFIRMED",
+                            "ACCEPTANCE_REJECTED",
+                            "TRIP_CANCELLED",
+                            "RIDE_REQUEST_MATCHED"
+                        ]
+                    },
+                    "tripId": {
+                        "type": "string"
+                    },
+                    "params": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Values for the text, depending on the type (times as ISO-8601)"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "read": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id",
+                    "params",
+                    "read",
+                    "tripId",
+                    "type"
+                ]
+            },
+            "PageResponseBenchResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BenchResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "required": [
+                    "content",
+                    "page",
+                    "size",
+                    "totalElements",
+                    "totalPages"
+                ]
+            },
+            "NearbyBenchResponse": {
+                "type": "object",
+                "properties": {
+                    "bench": {
+                        "$ref": "#/components/schemas/BenchResponse"
+                    },
+                    "distanceMeters": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Line-of-sight distance from the requested point, in meters"
+                    }
+                },
+                "required": [
+                    "bench",
+                    "distanceMeters"
+                ]
+            },
+            "AddressDtoRequest": {
+                "type": "object",
+                "properties": {
+                    "street": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200,
+                        "minLength": 0
+                    },
+                    "postalCode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[0-9]{5}$"
+                    },
+                    "city": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120,
+                        "minLength": 0
+                    },
+                    "countryCode": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearer-jwt": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}

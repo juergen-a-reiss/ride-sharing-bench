@@ -1,0 +1,18 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Overpass API, initialised from the merged extract (no history, no areas, no updates —
+# re-run with new data to refresh). The container imports on first start, then serves.
+- name: Overpass
+  kubernetes.core.k8s:
+    context: "{{ kube_context }}"
+    template: overpass.yml.j2
+
+- name: Overpass is ready (the first start imports the data)
+  kubernetes.core.k8s_info:
+    context: "{{ kube_context }}"
+    kind: Deployment
+    namespace: "{{ osm_namespace }}"
+    name: overpass
+    wait: true
+    wait_condition: { type: Available, status: "True" }
+    wait_timeout: "{{ wait_overpass_import }}"

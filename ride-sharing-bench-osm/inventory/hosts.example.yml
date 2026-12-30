@@ -1,0 +1,14 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# Copy to inventory/hosts.yml (git-ignored) and fill in your server.
+all:
+  children:
+    osm_servers:
+      hosts:
+        osm-server:
+          ansible_host: 192.0.2.10   # IP or DNS name of the server in your network
+          ansible_user: youruser     # SSH user; must be in the "docker" group, sudo for apt
+          # Optional overrides, e.g. other regions (see group_vars/all.yml):
+          # osm_regions:
+          #   - europe/germany/bayern
+          #   - europe/austria

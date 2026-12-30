@@ -1,0 +1,32 @@
+# One repository for all modules; module specifics live in each module's .gitignore.
+
+
+### Secrets and local settings (never commit) ###
+.env.local
+.env.*.local
+*.local.json
+local.env
+secrets/
+credentials/
+
+### IDEs and editors ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.vscode/
+*.swp
+*~
+
+### Operating systems ###
+.DS_Store
+Thumbs.db
+
+### Claude Code ###
+.claude/settings.local.json
+
+### Python ###
+__pycache__/
+*.pyc
+.venv/

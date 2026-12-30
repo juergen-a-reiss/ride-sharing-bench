@@ -1,0 +1,88 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+# MongoDB as a single-node replica set (transactions and change streams need one).
+# Pinned to 7.0: MongoDB 8.x has a known bug on Linux kernels 6.19.0-7.0.13
+# (SERVER-121912) — minikube's docker driver shares the host kernel.
+#
+# Reached from the host through the ingress controller's TCP passthrough as
+# mongodb.${DOMAIN}:27017 (see TCP_SERVICES in devlib/config.py), and in-cluster as
+# mongodb.${NAMESPACE}.svc:27017. No authentication: dev only, and the minikube IP is
+# only reachable from this machine.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: ${NAMESPACE}
+spec:
+  selector: { app: mongodb }
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: 27017
+---
+# Headless service: gives the pod the stable DNS name the replica set config refers to.
+# publishNotReadyAddresses, because the pod must resolve its own name to initiate the
+# replica set — before it is ready.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-headless
+  namespace: ${NAMESPACE}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: mongodb }
+  ports:
+    - name: mongodb
+      port: 27017
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  namespace: ${NAMESPACE}
+spec:
+  serviceName: mongodb-headless
+  replicas: 1
+  selector:
+    matchLabels: { app: mongodb }
+  template:
+    metadata:
+      labels: { app: mongodb }
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:7.0
+          args: ["--replSet", "rs0", "--bind_ip_all"]
+          ports:
+            - containerPort: 27017
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+          # Initiates the replica set on first start (idempotent afterwards) and reports
+          # ready only once this node is PRIMARY. Clients from the host connect with
+          # directConnection=true, so the in-cluster member name never matters to them.
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --quiet
+                - --eval
+                - >-
+                  try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0,
+                  host: 'mongodb-0.mongodb-headless.${NAMESPACE}.svc.cluster.local:27017'}]}) }
+                  if (!db.hello().isWritablePrimary) { quit(1) }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi

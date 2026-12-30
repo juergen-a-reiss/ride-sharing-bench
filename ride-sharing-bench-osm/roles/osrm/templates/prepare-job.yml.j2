@@ -1,0 +1,45 @@
+# Copyright 2026 Dr. Juergen A. Reiss
+# SPDX-License-Identifier: EUPL-1.2
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: osrm-prepare
+  namespace: {{ osm_namespace }}
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prepare
+          image: {{ image_osrm }}
+          env:
+            - { name: PROFILE, value: "{{ osrm_profile }}" }
+            - { name: THREADS, value: "{{ osrm_threads }}" }
+          command: [/bin/bash, -euo, pipefail, -c]
+          args:
+            - |
+              cd /osrm
+              stamp="$(cat /osm/regions.txt) profile=$PROFILE"
+              if [ -f region.osrm.mldgr ] && [ "$(cat .prepared 2>/dev/null)" = "$stamp" ]; then
+                echo "Routing graph up to date"; exit 0
+              fi
+              rm -f region.osrm* .prepared
+              ln -sf /osm/merged.osm.pbf region.osm.pbf
+              osrm-extract -p "/opt/$PROFILE.lua" -t "$THREADS" region.osm.pbf
+              osrm-partition -t "$THREADS" region.osrm
+              osrm-customize -t "$THREADS" region.osrm
+              rm region.osm.pbf
+              echo "$stamp" > .prepared
+              ls -lh /osrm
+          resources:
+            requests: { memory: 2Gi, cpu: "1" }
+            limits: { memory: {{ osrm_memory_limit }} }
+          volumeMounts:
+            - { name: source, mountPath: /osm, readOnly: true }
+            - { name: data, mountPath: /osrm }
+      volumes:
+        - name: source
+          persistentVolumeClaim: { claimName: osm-source }
+        - name: data
+          persistentVolumeClaim: { claimName: osm-osrm }
